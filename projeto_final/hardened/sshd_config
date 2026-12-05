@@ -1,0 +1,21 @@
+# Configuração endurecida do OpenSSH para o laboratório.
+Port 22
+Protocol 2
+
+# Autenticação por senha habilitada (é o que o ataque de dicionário explora).
+PasswordAuthentication yes
+PermitEmptyPasswords no
+PermitRootLogin no
+
+# Poucas tentativas por conexão e pouco tempo de carência: amplia o efeito do fail2ban.
+MaxAuthTries 3
+LoginGraceTime 20
+MaxStartups 10:30:60
+
+# Log detalhado para o fail2ban reconhecer as falhas em /var/log/auth.log.
+SyslogFacility AUTH
+LogLevel VERBOSE
+UsePAM yes
+
+PidFile /run/sshd.pid
+Subsystem sftp /usr/lib/openssh/sftp-server

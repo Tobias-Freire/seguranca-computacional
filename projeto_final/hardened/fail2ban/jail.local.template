@@ -1,0 +1,16 @@
+# Renderizado pelo entrypoint com as variáveis F2B_* (envsubst).
+[DEFAULT]
+# backend polling: não depende de inotify/journald dentro do container.
+backend = polling
+# REJECT com tcp-reset faz o atacante receber "connection refused" na hora.
+banaction = iptables-multiport
+
+[sshd]
+enabled  = true
+port     = ssh
+filter   = sshd
+logpath  = /var/log/auth.log
+maxretry = ${F2B_MAXRETRY}
+findtime = ${F2B_FINDTIME}
+bantime  = ${F2B_BANTIME}
+action   = iptables-multiport[name=sshd, port="ssh", protocol=tcp, blocktype="REJECT --reject-with tcp-reset"]
