@@ -1,0 +1,4 @@
+{"scenario": "baseline", "event": "start", "ts": "2026-11-24T10:00:00+00:00"}
+{"scenario": "baseline", "event": "end", "ts": "2026-11-24T10:03:10+00:00"}
+{"scenario": "against_hardened", "event": "start", "ts": "2026-11-24T10:10:00+00:00"}
+{"scenario": "against_hardened", "event": "end", "ts": "2026-11-24T10:10:30+00:00"}

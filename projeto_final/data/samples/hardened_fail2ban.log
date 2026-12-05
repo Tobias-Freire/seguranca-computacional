@@ -1,0 +1,2 @@
+2026-11-24 10:10:00,000 fail2ban.filter [1]: INFO    [sshd] Found 172.30.0.21
+2026-11-24 10:10:05,500 fail2ban.actions [1]: NOTICE  [sshd] Ban 172.30.0.21
