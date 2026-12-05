@@ -31,7 +31,10 @@ def attempts_timeline(df: pd.DataFrame, marks: pd.DataFrame | None = None) -> go
 
 def horizontal_bar(df: pd.DataFrame, label_col: str, value_col: str, title: str) -> go.Figure:
     """Barras horizontais (top N) ordenadas da maior para a menor."""
-    ordered = df.sort_values(value_col)
+    ordered = df.sort_values(value_col).copy()
+    # Rotulos puramente numericos (ex.: senhas "123456") viram eixo numerico no
+    # Plotly e achatam as barras; forcar texto mantem cada valor como categoria.
+    ordered[label_col] = ordered[label_col].astype(str)
     fig = px.bar(
         ordered,
         x=value_col,
@@ -40,6 +43,7 @@ def horizontal_bar(df: pd.DataFrame, label_col: str, value_col: str, title: str)
         title=title,
         labels={value_col: "Tentativas", label_col: ""},
     )
+    fig.update_yaxes(type="category", categoryorder="array", categoryarray=ordered[label_col])
     fig.update_layout(margin=dict(l=10, r=10, t=40, b=10), height=320)
     return fig
 
