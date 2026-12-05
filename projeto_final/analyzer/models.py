@@ -117,6 +117,10 @@ def parse_event(raw_line: str, default_sensor: str = "cowrie") -> EventRow:
 
     Levanta `json.JSONDecodeError` para JSON inválido e `pydantic.ValidationError`
     quando faltam os campos obrigatórios (`eventid`, `timestamp`).
+
+    O `sensor` da linha é sempre `default_sensor` ('cowrie'): o campo `sensor` do próprio
+    Cowrie é o hostname (ex.: 'srv-backup01') e não serve para separar honeypot de hardened,
+    que é o papel da coluna `sensor` no nosso esquema.
     """
     stripped = raw_line.strip()
     data = json.loads(stripped)
@@ -131,7 +135,7 @@ def parse_event(raw_line: str, default_sensor: str = "cowrie") -> EventRow:
         command=event.input,
         url=event.url,
         sha256=event.shasum,
-        sensor=event.sensor or default_sensor,
+        sensor=default_sensor,
         raw_json=stripped,
         line_hash=line_hash(stripped),
     )

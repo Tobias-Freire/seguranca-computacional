@@ -50,9 +50,15 @@ def test_default_sensor_applied_when_absent():
     assert parse_event(make("cowrie.login.failed")).sensor == "cowrie"
 
 
-def test_explicit_sensor_is_kept():
-    row = parse_event(make("cowrie.login.failed", sensor="honeypot"))
-    assert row.sensor == "honeypot"
+def test_cowrie_sensor_field_is_overridden_by_default():
+    # O Cowrie grava sensor=hostname; nosso esquema usa sempre o default ('cowrie').
+    row = parse_event(make("cowrie.login.failed", sensor="srv-backup01"))
+    assert row.sensor == "cowrie"
+
+
+def test_default_sensor_is_configurable():
+    row = parse_event(make("cowrie.login.failed", sensor="srv-backup01"), default_sensor="outro")
+    assert row.sensor == "outro"
 
 
 def test_unknown_eventid_is_still_parsed():
