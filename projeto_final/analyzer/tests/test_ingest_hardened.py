@@ -39,6 +39,26 @@ def test_parse_unknown_auth_line_returns_none():
     assert ih.parse_auth_line(AUTH_LINES.splitlines()[3], 2026) is None
 
 
+def test_parse_iso_timestamp_auth_line():
+    line = (
+        "2026-12-05T14:43:35.379494+00:00 hardened-ssh sshd[47]: "
+        "Failed password for alice from 172.30.0.21 port 50001 ssh2"
+    )
+    row = ih.parse_auth_line(line, 2026)
+    assert row.eventid == "ssh.login.failed"
+    assert row.username == "alice"
+    assert row.src_ip == "172.30.0.21"
+    assert row.ts == "2026-12-05T14:43:35"
+
+
+def test_pam_authentication_failure_line_is_ignored():
+    line = (
+        "2026-12-05T14:43:35.379494+00:00 hardened-ssh sshd[47]: "
+        "pam_unix(sshd:auth): authentication failure; rhost=172.30.0.21 user=alice"
+    )
+    assert ih.parse_auth_line(line, 2026) is None
+
+
 def test_parse_ban_and_unban():
     ban = ih.parse_f2b_line(F2B_LINES.splitlines()[1])
     unban = ih.parse_f2b_line(F2B_LINES.splitlines()[2])

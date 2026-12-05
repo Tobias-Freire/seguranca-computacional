@@ -23,12 +23,16 @@ _MONTHS = {
     )
 }
 
-# auth.log: "... sshd[pid]: Failed|Accepted password for [invalid user ]<user> from <ip> port N"
+# auth.log: "<ts> host sshd[pid]: Failed|Accepted password for [invalid user ]<user> from <ip>".
+# O regex do evento não depende do formato do timestamp (extraído à parte).
 _AUTH_RE = re.compile(
-    r"^(?P<mon>\w{3})\s+(?P<day>\d{1,2})\s+(?P<time>\d{2}:\d{2}:\d{2})\s+"
-    r".*sshd.*?:\s+(?P<result>Failed|Accepted)\s+password\s+for\s+(?:invalid user\s+)?"
-    r"(?P<user>\S+)\s+from\s+(?P<ip>\d{1,3}(?:\.\d{1,3}){3})"
+    r"sshd(?:\[\d+\])?:\s+(?P<result>Failed|Accepted)\s+password\s+for\s+"
+    r"(?:invalid user\s+)?(?P<user>\S+)\s+from\s+(?P<ip>\d{1,3}(?:\.\d{1,3}){3})"
 )
+
+# O timestamp do auth.log pode ser ISO 8601 (rsyslog moderno) ou syslog clássico (sem ano).
+_ISO_TS_RE = re.compile(r"^(?P<iso>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})")
+_SYSLOG_TS_RE = re.compile(r"^(?P<mon>\w{3})\s+(?P<day>\d{1,2})\s+(?P<time>\d{2}:\d{2}:\d{2})")
 
 # fail2ban.log: "2026-11-24 10:00:30,123 fail2ban.actions [1]: NOTICE  [sshd] Ban 172.30.0.21"
 _F2B_RE = re.compile(
@@ -40,12 +44,27 @@ _AUTH_EVENTID = {"Failed": "ssh.login.failed", "Accepted": "ssh.login.success"}
 _F2B_EVENTID = {"Ban": "fail2ban.ban", "Unban": "fail2ban.unban"}
 
 
+def _auth_timestamp(line: str, year: int) -> str | None:
+    """Normaliza o timestamp do auth.log para ISO 'YYYY-MM-DDTHH:MM:SS' (sem fração nem fuso)."""
+    iso = _ISO_TS_RE.match(line)
+    if iso:
+        return iso.group("iso")
+    classic = _SYSLOG_TS_RE.match(line)
+    if classic:
+        month = _MONTHS[classic["mon"]]
+        return datetime(
+            year, month, int(classic["day"]), *map(int, classic["time"].split(":"))
+        ).isoformat()
+    return None
+
+
 def parse_auth_line(line: str, year: int) -> EventRow | None:
     match = _AUTH_RE.search(line)
     if not match:
         return None
-    month = _MONTHS[match["mon"]]
-    ts = datetime(year, month, int(match["day"]), *map(int, match["time"].split(":"))).isoformat()
+    ts = _auth_timestamp(line, year)
+    if ts is None:
+        return None
     return hardened_row(_AUTH_EVENTID[match["result"]], ts, match["ip"], match["user"], line)
 
 
