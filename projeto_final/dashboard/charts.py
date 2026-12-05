@@ -14,17 +14,25 @@ def attempts_timeline(df: pd.DataFrame, marks: pd.DataFrame | None = None) -> go
         markers=True,
         labels={"minuto": "Minuto", "tentativas": "Tentativas"},
     )
-    fig.update_layout(margin=dict(l=10, r=10, t=30, b=10), height=320)
+    # Espaco extra no topo para as legendas das marcas, que ficam acima da area.
+    fig.update_layout(margin=dict(l=10, r=10, t=60, b=10), height=320)
     if marks is not None and not marks.empty:
-        starts = marks[marks["event"] == "start"]
-        for _, row in starts.iterrows():
-            minute = str(row["ts"])[:16]
+        starts = marks[marks["event"] == "start"].copy()
+        # Varios cenarios podem comecar no mesmo minuto; agrupa para nao empilhar
+        # legendas no mesmo ponto. A ordem de aparicao e preservada.
+        starts["minute"] = starts["ts"].astype(str).str[:16]
+        grouped = starts.groupby("minute", sort=True)["scenario"].apply(
+            lambda s: "<br>".join(dict.fromkeys(s))
+        )
+        # Alterna a altura das legendas de minutos vizinhos para que nao colidam.
+        for i, (minute, label) in enumerate(grouped.items()):
             fig.add_vline(
                 x=minute,
                 line_dash="dash",
                 line_color="#d62728",
-                annotation_text=row["scenario"],
+                annotation_text=label,
                 annotation_position="top",
+                annotation_yshift=0 if i % 2 == 0 else 22,
             )
     return fig
 
