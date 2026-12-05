@@ -9,7 +9,6 @@ from dataclasses import dataclass
 from typing import Callable
 
 import paramiko
-
 from allowlist import TargetNotAllowedError, require_allowed_target
 
 FILESERVER_PORT = 8000
@@ -42,8 +41,15 @@ def build_plan(profile: str, rng: random.Random, fileserver: str) -> list[Step]:
         commands = [*recon, download, "chmod +x sample.sh", "./sample.sh", "history -c"]
         delay_range = NOISY_DELAY_RANGE
     elif profile == "stealthy":
-        commands = ["whoami", "uname -a", "cat /etc/passwd", download, "chmod +x sample.sh",
-                    "./sample.sh", "history -c"]
+        commands = [
+            "whoami",
+            "uname -a",
+            "cat /etc/passwd",
+            download,
+            "chmod +x sample.sh",
+            "./sample.sh",
+            "history -c",
+        ]
         delay_range = STEALTHY_DELAY_RANGE
     else:
         raise ValueError(f"perfil desconhecido: {profile}")
@@ -78,23 +84,33 @@ def run_session(client, plan: list[Step], sleep: Callable[[float], None] = time.
 def connect(host: str, port: int, user: str, password: str) -> paramiko.SSHClient:
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect(host, port=port, username=user, password=password,
-                   timeout=CONNECT_TIMEOUT_SECONDS, allow_agent=False, look_for_keys=False)
+    client.connect(
+        host,
+        port=port,
+        username=user,
+        password=password,
+        timeout=CONNECT_TIMEOUT_SECONDS,
+        allow_agent=False,
+        look_for_keys=False,
+    )
     return client
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Executa sessões SSH pós-login com comandos inofensivos contra o honeypot.")
+        description="Executa sessões SSH pós-login com comandos inofensivos contra o honeypot."
+    )
     parser.add_argument("--target", required=True, help="hostname do honeypot (lista branca)")
     parser.add_argument("--port", type=int, default=2222)
     parser.add_argument("--user", default="root")
     parser.add_argument("--password", default="123456")
-    parser.add_argument("--fileserver", default="lab-fileserver",
-                        help="hostname que serve o sample.sh (lista branca)")
+    parser.add_argument(
+        "--fileserver",
+        default="lab-fileserver",
+        help="hostname que serve o sample.sh (lista branca)",
+    )
     parser.add_argument("--sessions", type=int, default=1, help="número de sessões")
-    parser.add_argument("--interval", type=float, default=2.0,
-                        help="segundos entre sessões")
+    parser.add_argument("--interval", type=float, default=2.0, help="segundos entre sessões")
     parser.add_argument("--profile", choices=["noisy", "stealthy"], default="noisy")
     parser.add_argument("--seed", type=int, default=None, help="semente para reprodutibilidade")
     args = parser.parse_args(argv)

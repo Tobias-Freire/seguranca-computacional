@@ -5,7 +5,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from allowlist import TargetNotAllowedError, load_allowed_targets, require_allowed_target  # noqa: E402
+from allowlist import (
+    TargetNotAllowedError,
+    load_allowed_targets,
+    require_allowed_target,
+)  # noqa: E402
 
 
 @pytest.fixture
@@ -23,7 +27,10 @@ def test_allowed_target_passes(allowlist):
     require_allowed_target("honeypot", allowlist)
 
 
-@pytest.mark.parametrize("target", ["8.8.8.8", "example.com", "honeypot.evil.com", "honey", "", "# comentário"])
+@pytest.mark.parametrize(
+    "target",
+    ["8.8.8.8", "example.com", "honeypot.evil.com", "honey", "", "# comentário"],
+)
 def test_other_targets_are_refused(allowlist, target):
     with pytest.raises(TargetNotAllowedError):
         require_allowed_target(target, allowlist)
