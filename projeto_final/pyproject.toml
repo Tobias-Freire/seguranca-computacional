@@ -9,3 +9,15 @@ extend-exclude = [".sdd"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Linhas de log reais (auth.log) embutidas nos testes passam de 100 colunas.
+"analyzer/tests/test_ingest_hardened.py" = ["E501"]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: testes de desempenho (desative com -m 'not slow')",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]

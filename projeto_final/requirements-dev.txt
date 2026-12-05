@@ -1,3 +1,10 @@
+# Dependências para rodar a suíte de testes e os scripts no host.
 pytest
 pyyaml
 paramiko
+pydantic>=2.6,<3
+pandas>=2.2,<4
+streamlit==1.68.0
+plotly==7.2.0
+ruff
+black
