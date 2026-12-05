@@ -24,7 +24,7 @@ SCENARIOS_DIR = ATTACK_DIR / "scenarios"
 ANALYSIS_LOG = ATTACK_DIR.parent / "data" / "analysis" / "scenarios.jsonl"
 
 VALID_TYPES = {"bruteforce", "post_login", "sleep", "reset_fail2ban"}
-KNOWN_KEYS = {"type", "container", "target", "parallel"}
+KNOWN_KEYS = {"type", "container", "target", "parallel", "allow_failure"}
 BRUTEFORCE_FLAGS = ("users", "passwords", "threads", "port")
 POST_LOGIN_FLAGS = ("user", "password", "fileserver", "sessions", "interval", "profile", "seed")
 
@@ -44,6 +44,7 @@ class Step:
     container: str = "attacker1"
     target: str | None = None
     parallel: bool = False
+    allow_failure: bool = False  # tolera código ≠ 0 (ex.: Hydra abortado pelo ban)
     options: dict = field(default_factory=dict)
 
 
@@ -72,6 +73,7 @@ def _parse_step(raw: dict) -> Step:
         container=raw.get("container", "attacker1"),
         target=target,
         parallel=bool(raw.get("parallel", False)),
+        allow_failure=bool(raw.get("allow_failure", False)),
         options=options,
     )
 
@@ -150,7 +152,15 @@ def run_step(step: Step, executor: Executor, sleep_fn: Callable[[float], None]) 
     if step.type == "sleep":
         sleep_fn(float(step.options["seconds"]))
         return
-    executor(build_command(step))
+    try:
+        executor(build_command(step))
+    except subprocess.CalledProcessError as error:
+        if not step.allow_failure:
+            raise
+        print(
+            f"  passo '{step.type}' retornou {error.returncode}, tolerado (allow_failure). "
+            "Esperado quando o ban interrompe o ataque."
+        )
 
 
 def _run_group(group: list[Step], executor: Executor, sleep_fn: Callable[[float], None]) -> None:

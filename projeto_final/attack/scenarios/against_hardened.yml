@@ -11,3 +11,5 @@ steps:
     users: /attack/wordlists/hardened_users.txt
     passwords: /attack/wordlists/demo_passwords.txt
     threads: 4
+    # O Hydra retorna ≠ 0 ao ser interrompido pelo ban: é o resultado esperado aqui.
+    allow_failure: true

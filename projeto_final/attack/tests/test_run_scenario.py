@@ -51,6 +51,35 @@ def test_against_hardened_resets_fail2ban_first():
     assert scenario.steps[0].container == "hardened-ssh"
 
 
+def test_against_hardened_bruteforce_allows_failure():
+    scenario = rs.load_scenario(SCENARIOS_DIR / "against_hardened.yml")
+    bruteforce = next(step for step in scenario.steps if step.type == "bruteforce")
+    assert bruteforce.allow_failure is True
+
+
+def test_allow_failure_swallows_called_process_error():
+    import subprocess
+
+    step = rs.Step(type="bruteforce", target="honeypot", allow_failure=True)
+
+    def failing(_cmd):
+        raise subprocess.CalledProcessError(255, "hydra")
+
+    rs.run_step(step, failing, sleep_fn=lambda _: None)  # não deve levantar
+
+
+def test_failure_propagates_without_allow_failure():
+    import subprocess
+
+    step = rs.Step(type="bruteforce", target="honeypot")
+
+    def failing(_cmd):
+        raise subprocess.CalledProcessError(1, "hydra")
+
+    with pytest.raises(subprocess.CalledProcessError):
+        rs.run_step(step, failing, sleep_fn=lambda _: None)
+
+
 def test_build_command_reset_fail2ban():
     step = rs.Step(type="reset_fail2ban", container="hardened-ssh")
     assert rs.build_command(step) == [
