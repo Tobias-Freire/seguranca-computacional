@@ -45,6 +45,53 @@ services:
       lab_net:
         ipv4_address: 172.30.0.22
 
+  # Servidor OpenSSH real com fail2ban. NET_ADMIN para o fail2ban manipular o iptables
+  # dentro do próprio container (sem privileged, sem tocar no host).
+  hardened-ssh:
+    build: ./hardened
+    hostname: hardened-ssh
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    environment:
+      F2B_MAXRETRY: ${F2B_MAXRETRY:-5}
+      F2B_FINDTIME: ${F2B_FINDTIME:-60}
+      F2B_BANTIME: ${F2B_BANTIME:-300}
+      HARDENED_PASSWORD: ${HARDENED_PASSWORD:-Str0ng-P@ssw0rd-2026!}
+      HARDENED_WEAK_USER: ${HARDENED_WEAK_USER:-0}
+    networks:
+      lab_net:
+        ipv4_address: 172.30.0.30
+    volumes:
+      - ./data/hardened/log:/var/log
+
+  # Acompanha o cowrie.json e ingere no SQLite. Sem portas e sem acesso aos alvos:
+  # fica na lab_net (interna) só por isolamento e troca dados apenas por volume.
+  analyzer:
+    build: ./analyzer
+    restart: unless-stopped
+    networks:
+      - lab_net
+    volumes:
+      - ./data/cowrie/log:/data/cowrie/log:ro
+      - ./data/analysis:/data/analysis
+
+  # Painel. Único serviço com porta publicada, e só no loopback do host. Fica fora da
+  # lab_net (interna) e lê o SQLite por volume somente leitura: sem acesso aos alvos.
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    restart: unless-stopped
+    environment:
+      DASHBOARD_REFRESH: ${DASHBOARD_REFRESH:-5}
+    networks:
+      - host_net
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./data/analysis:/data/analysis:ro
+
 networks:
   lab_net:
     driver: bridge
@@ -61,3 +108,7 @@ networks:
     ipam:
       config:
         - subnet: 203.0.114.0/29
+
+  # Rede não interna, exclusiva do dashboard, para publicar em 127.0.0.1:8501.
+  host_net:
+    driver: bridge
