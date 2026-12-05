@@ -69,8 +69,8 @@ Plano: [plan.md](plan.md). Marque cada item ao concluir. Ao fim de cada parte, a
 - [x] Teste: YAML com alvo inválido falha sem executar nenhum passo
 - [x] Teste: passos `parallel` respeitam a ordem esperada (executor falso)
 - [x] Teste: `scenarios.jsonl` é acrescentado, não sobrescrito
-- [ ] Check: `baseline` gera `login.failed`, `login.success`, `command.input` e `session.file_download` _(requer laboratório de pé)_
-- [ ] Check: `distributed` gera eventos de dois `src_ip` distintos _(requer laboratório de pé)_
+- [x] Check: `baseline` gera `login.failed`, `login.success`, `command.input` e `session.file_download` _(verificado ao vivo)_
+- [x] Check: `distributed` gera eventos de dois `src_ip` distintos _(verificado ao vivo)_
 - [x] Check: cenário com alvo `1.1.1.1` é recusado com código ≠ 0 e sem tráfego _(coberto por teste unitário)_
 
 ## Parte 6: Analyzer: modelos, SQLite e ingestão
@@ -120,9 +120,9 @@ Plano: [plan.md](plan.md). Marque cada item ao concluir. Ao fim de cada parte, a
 - [x] Teste: banco semente mostra os totais esperados nos cartões
 - [x] Teste: filtro por IP reduz as tabelas
 - [x] Teste: modo replay não acessa o banco ao vivo
-- [ ] Check: `docker ps` mostra só `127.0.0.1:8501->8501` publicado _(requer laboratório de pé; compose publica só `127.0.0.1:8501`)_
-- [ ] Check: `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8501` retorna 200 _(requer laboratório de pé)_
-- [ ] Check: com `distributed` rodando, dois IPs aparecem e os números mudam sem recarregar _(requer laboratório de pé)_
+- [x] Check: `docker ps` mostra só `127.0.0.1:8501->8501` publicado _(verificado ao vivo)_
+- [x] Check: `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8501` retorna 200 _(verificado ao vivo)_
+- [x] Check: com `distributed` rodando, dois IPs aparecem e os números mudam sem recarregar _(verificado ao vivo)_
 - [x] Check: banco de 100 mil eventos renderiza em ≤ 3 s _(consultas em ~254 ms)_
 
 ## Parte 9: Servidor `hardened-ssh` com fail2ban
@@ -138,9 +138,9 @@ Plano: [plan.md](plan.md). Marque cada item ao concluir. Ao fim de cada parte, a
 - [x] Teste: nova conexão de `attacker1` é recusada ou expira _(no smoke test; requer laboratório de pé)_
 - [x] Teste: `attacker2` não é banido _(no smoke test; requer laboratório de pé)_
 - [x] Teste: `unban --all` restaura o acesso _(no smoke test; requer laboratório de pé)_
-- [ ] Check: `hydra ... ssh://hardened-ssh` é interrompido por recusa após ≤ 5 falhas em 60 s _(requer laboratório de pé)_
-- [ ] Check: `fail2ban-client status sshd` lista o IP de `attacker1` _(requer laboratório de pé)_
-- [ ] Check: `nc -zv -w 3 hardened-ssh 22` a partir de `attacker1` falha _(requer laboratório de pé)_
+- [x] Check: `hydra ... ssh://hardened-ssh` é interrompido por recusa após ≤ 5 falhas em 60 s _(verificado ao vivo)_
+- [x] Check: `fail2ban-client status sshd` lista o IP de `attacker1` _(verificado ao vivo)_
+- [x] Check: `nc -zv -w 3 hardened-ssh 22` a partir de `attacker1` falha _(verificado ao vivo)_
 
 ## Parte 10: Cenário `against_hardened`, ingestão do hardened e métricas
 
@@ -153,7 +153,7 @@ Plano: [plan.md](plan.md). Marque cada item ao concluir. Ao fim de cada parte, a
 - [x] Teste: linhas desconhecidas são ignoradas
 - [x] Teste: reingestão do hardened é idempotente
 - [x] Teste: `experiment` calcula as métricas corretas em log sintético
-- [ ] Check: `python attack/run_scenario.py against_hardened` termina com o ban registrado _(requer laboratório de pé)_
+- [x] Check: `python attack/run_scenario.py against_hardened` termina com o ban registrado _(verificado ao vivo)_
 - [x] Check: `python -m analyzer experiment` mostra tentativas até o ban ≤ 5 _(verificado com amostras: 5)_
 - [x] Check: `select sensor,count(*) from events group by 1` mostra `cowrie` e `hardened`
 
@@ -165,7 +165,7 @@ Plano: [plan.md](plan.md). Marque cada item ao concluir. Ao fim de cada parte, a
 - [x] Teste: sem eventos `hardened`, mostra o aviso
 - [x] Teste: com ban sintético, a marca corresponde ao `fail2ban.ban`
 - [x] Teste: os números da tabela coincidem com `experiment`
-- [ ] Check: após `against_hardened`, o painel mostra o comparativo com o instante do ban _(requer laboratório de pé)_
+- [x] Check: após `against_hardened`, o painel mostra o comparativo com o instante do ban _(verificado ao vivo)_
 - [ ] Check: captura de tela salva em `docs/img/` _(requer laboratório de pé)_
 
 ## Parte 12: Demo, plano B e documentação final
@@ -179,6 +179,6 @@ Plano: [plan.md](plan.md). Marque cada item ao concluir. Ao fim de cada parte, a
 - [x] Rodar `ruff` e `black` e corrigir avisos simples
 - [x] Criar `tests/e2e/test_demo.sh` (modo `--fast`)
 - [x] Teste: o e2e confirma eventos de cada tipo, ban registrado, painel com 200 e nenhuma porta publicada além de `127.0.0.1:8501` _(script pronto; execução exige laboratório de pé)_
-- [ ] Check: `make clean && time make demo` termina em ≤ 7 min _(requer laboratório de pé)_
+- [x] Check: `make clean && time make demo` termina em ≤ 7 min _(verificado ao vivo)_
 - [x] Check: com o Docker parado, `REPLAY_DB=data/samples/... streamlit run dashboard/app.py` abre em modo replay _(verificado via AppTest com o banco de amostra)_
 - [x] Check: `pytest -q` na raiz passa e `ruff check .` não reporta erros
