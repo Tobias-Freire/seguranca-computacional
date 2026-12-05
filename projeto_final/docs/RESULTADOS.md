@@ -5,6 +5,8 @@ com `python3 -m analyzer report --db data/samples/honeypot.db`. Numa rodada ao v
 valores são maiores, mas a forma das tabelas e os gráficos são os mesmos. As imagens em
 `docs/img/` são exportadas do painel durante o ensaio.
 
+![Painel do honeypot SSH](img/painel.png)
+
 ## Honeypot (Cowrie)
 
 **Resumo da amostra:** 26 eventos, 11 tentativas de login, 2 sucessos, 2 origens, 4 sessões,

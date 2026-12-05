@@ -166,7 +166,7 @@ Plano: [plan.md](plan.md). Marque cada item ao concluir. Ao fim de cada parte, a
 - [x] Teste: com ban sintético, a marca corresponde ao `fail2ban.ban`
 - [x] Teste: os números da tabela coincidem com `experiment`
 - [x] Check: após `against_hardened`, o painel mostra o comparativo com o instante do ban _(verificado ao vivo)_
-- [ ] Check: captura de tela salva em `docs/img/` _(requer laboratório de pé)_
+- [x] Check: captura de tela salva em `docs/img/painel.png` (Playwright, laboratório de pé)
 
 ## Parte 12: Demo, plano B e documentação final
 
