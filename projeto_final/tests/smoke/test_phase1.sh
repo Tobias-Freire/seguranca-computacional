@@ -29,7 +29,11 @@ ssh_honeypot() {  # ssh_honeypot <usuário> <senha>
 }
 
 honeypot_rodando() { docker compose ps --status running --services | grep -qx honeypot; }
-sem_portas_publicadas() { ! docker compose ps --format '{{.Ports}}' | grep -q -- '->'; }
+# O honeypot e os atacantes não publicam portas; só o dashboard (127.0.0.1:8501) pode.
+sem_portas_publicadas() {
+  ! docker compose ps --format '{{.Service}} {{.Ports}}' \
+    | grep -v '^dashboard ' | grep -q -- '->'
+}
 rede_interna() { for n in lab_net payload_net; do [[ "$(docker network inspect honeypot-ssh_$n --format "{{.Internal}}")" == true ]] || return 1; done; }
 login_recusado() { ! ssh_honeypot root senha-errada; }
 log_contem() { grep -q "$1" "$LOG"; }
