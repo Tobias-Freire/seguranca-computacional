@@ -70,6 +70,9 @@ services:
   analyzer:
     build: ./analyzer
     restart: unless-stopped
+    # Roda com o uid do host (LAB_UID/LAB_GID, exportados pelo make up) para que o banco em
+    # data/analysis fique acessível também às ferramentas do host (ingest-hardened, report).
+    user: "${LAB_UID:-1000}:${LAB_GID:-1000}"
     networks:
       - lab_net
     volumes:
