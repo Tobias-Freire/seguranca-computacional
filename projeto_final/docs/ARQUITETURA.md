@@ -65,8 +65,11 @@ O serviço `hardened-ssh` é um OpenSSH real (Debian) com fail2ban:
 - **fail2ban** (`hardened/fail2ban/jail.local.template`, renderizado pelo entrypoint com
   `envsubst`): jail `sshd` com `maxretry=F2B_MAXRETRY`, `findtime=F2B_FINDTIME`,
   `bantime=F2B_BANTIME` (padrão 5/60/300, do `.env`). A ação é `iptables-multiport` com
-  `blocktype="REJECT --reject-with tcp-reset"`, então o atacante banido recebe *connection
-  refused* imediatamente. O `backend=polling` evita depender de inotify/journald no container.
+  `blocktype=REJECT` (icmp-port-unreachable), então o atacante banido recebe *connection
+  refused* imediatamente. (Não se usa `--reject-with tcp-reset`: a `actionban` do
+  `iptables-multiport` não adiciona `-p tcp` e, com `iptables-nft`, o tcp-reset exige TCP,
+  o que faria a regra de ban falhar silenciosamente.) O `backend=polling` evita depender de
+  inotify/journald no container.
 - O ban roda **dentro do container** (`cap_add: NET_ADMIN`, sem `privileged`), manipulando o
   `iptables-nft` local. Não toca no host, preservando o isolamento e a reprodutibilidade.
 - **Senhas (R35):** os usuários de teste `alice` e `bob` recebem a senha forte
