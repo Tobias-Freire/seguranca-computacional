@@ -1,0 +1,18 @@
+# Cenário de demonstração: força bruta curta no honeypot seguida de uma sessão pós-login.
+# Gera login.failed, login.success, command.input e session.file_download no cowrie.json.
+name: baseline
+steps:
+  - type: bruteforce
+    container: attacker1
+    target: honeypot
+    users: /attack/wordlists/demo_users.txt
+    passwords: /attack/wordlists/demo_passwords.txt
+    threads: 8
+  - type: post_login
+    container: attacker1
+    target: honeypot
+    user: root
+    password: "123456"
+    sessions: 1
+    profile: noisy
+    seed: 1

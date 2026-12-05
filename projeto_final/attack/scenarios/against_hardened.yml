@@ -1,0 +1,13 @@
+# Ataque ao servidor endurecido. Limpa o estado do fail2ban antes de iniciar para o
+# experimento ser reproduzível; nenhuma senha da lista é válida, então o ban deve ocorrer.
+name: against_hardened
+steps:
+  - type: reset_fail2ban
+    container: hardened-ssh
+  - type: bruteforce
+    container: attacker1
+    target: hardened-ssh
+    port: 22
+    users: /attack/wordlists/hardened_users.txt
+    passwords: /attack/wordlists/demo_passwords.txt
+    threads: 4

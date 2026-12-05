@@ -1,0 +1,12 @@
+# Cenário furtivo: sem força bruta ruidosa, apenas sessões pós-login lentas (perfil stealthy).
+name: stealth
+steps:
+  - type: post_login
+    container: attacker1
+    target: honeypot
+    user: pi
+    password: raspberry
+    sessions: 2
+    interval: 5
+    profile: stealthy
+    seed: 7

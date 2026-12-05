@@ -1,0 +1,26 @@
+# Ataque distribuído: attacker1 e attacker2 fazem força bruta em paralelo (dois src_ip),
+# depois uma sessão pós-login a partir do attacker1.
+name: distributed
+steps:
+  - type: bruteforce
+    container: attacker1
+    target: honeypot
+    parallel: true
+    users: /attack/wordlists/demo_users.txt
+    passwords: /attack/wordlists/demo_passwords.txt
+    threads: 8
+  - type: bruteforce
+    container: attacker2
+    target: honeypot
+    parallel: true
+    users: /attack/wordlists/demo_users.txt
+    passwords: /attack/wordlists/demo_passwords.txt
+    threads: 8
+  - type: post_login
+    container: attacker1
+    target: honeypot
+    user: admin
+    password: admin
+    sessions: 1
+    profile: noisy
+    seed: 2
